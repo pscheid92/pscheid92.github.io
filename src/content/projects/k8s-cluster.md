@@ -5,7 +5,7 @@ language: YAML
 kind: Infrastructure
 topics: [kubernetes, k3s, fluxcd, gitops, envoy-gateway, cert-manager, cloudnativepg, object-storage]
 image: '../../assets/projects/k8s-cluster.svg'
-imageAlt: 'Overview of the cluster: FluxCD applies the GitHub repository and new images from GHCR; Envoy Gateway takes visitors to the apps; backups go to object storage, metrics to Grafana Cloud'
+imageAlt: 'Overview of the cluster: FluxCD applies the GitHub repository and new images from GHCR; Envoy Gateway takes visitors to the apps; backups go to object storage; monitoring stays in the cluster and sends alerts to my phone'
 imageIsLineArt: true
 ---
 

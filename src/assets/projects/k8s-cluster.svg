@@ -17,7 +17,7 @@
     <rect x="490" y="150" width="190" height="56" rx="8"/>
     <rect x="280" y="236" width="400" height="76" rx="8"/>
     <rect x="280" y="330" width="400" height="48" rx="8"/>
-    <!-- outside: internet, storage, metrics -->
+    <!-- outside: internet, storage, alerts -->
     <rect x="760" y="64" width="180" height="56" rx="8"/>
     <rect x="760" y="236" width="180" height="76" rx="8"/>
     <rect x="760" y="330" width="180" height="48" rx="8"/>
@@ -46,13 +46,15 @@
     <text x="296" y="262" font-weight="600">Apps</text>
     <text x="296" y="284" font-size="13">patrickscheid.de · Secretli · Excalidraw · Zitadel</text>
     <text x="296" y="302" font-size="13">CloudNativePG: one PostgreSQL cluster per app</text>
-    <text x="296" y="359" font-weight="600">Grafana Alloy</text>
+    <text x="296" y="350" font-weight="600">Monitoring</text>
+    <text x="296" y="368" font-size="13">VictoriaMetrics · VictoriaLogs · VictoriaTraces · Grafana</text>
 
     <text x="776" y="90" font-weight="600">Visitors</text>
     <text x="776" y="110" font-size="13">HTTPS</text>
     <text x="776" y="262" font-weight="600">Object Storage</text>
     <text x="776" y="282" font-size="13">app files; WAL and</text>
     <text x="776" y="300" font-size="13">nightly base backups</text>
-    <text x="776" y="359" font-weight="600">Grafana Cloud</text>
+    <text x="776" y="350" font-weight="600">My phone</text>
+    <text x="776" y="368" font-size="13">alerts through ntfy</text>
   </g>
 </svg>
