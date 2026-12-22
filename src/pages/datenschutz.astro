@@ -204,14 +204,17 @@ import LegalPage from '../layouts/LegalPage.astro';
                 <li>
                     <strong>IP-Adresse:</strong> Der Server begrenzt die Anfragen und Uploads je Adresse (bei IPv6
                     je /64-Netz). Dafür hält er die Adresse im Arbeitsspeicher, nicht in der Datenbank, und
-                    vergisst sie nach wenigen Minuten, nach einem großen Upload spätestens nach etwa einer Stunde.
-                    Protokolliert werden weder Adressen noch aufgerufene Links, nur Art und Ergebnis einer Anfrage
-                    und ihre Dauer.
+                    vergisst sie nach wenigen Minuten, nach großen Uploads spätestens nach etwa viereinhalb
+                    Stunden. Protokolliert werden weder Adressen noch aufgerufene Links, nur Art und Ergebnis
+                    einer Anfrage und ihre Dauer. Diese Protokolle bleiben auf denselben Servern, bis neuere
+                    Zeilen sie verdrängen, längstens bis das Programm, das sie geschrieben hat, durch eine neue
+                    Version ersetzt wird.
                 </li>
                 <li>
                     <strong>Kennzahlen:</strong> Summen wie die Zahl der Anfragen je Funktion, ihre Dauer und die
-                    Zahl gespeicherter Secrets gehen an Grafana Cloud (Grafana Labs), um den Betrieb zu überwachen.
-                    Sie enthalten keine Adressen, Kennungen oder Inhalte.
+                    Zahl gespeicherter Secrets werden 15 Tage lang aufbewahrt, um den Betrieb zu überwachen. Sie
+                    bleiben auf denselben Servern (siehe Hosting) und enthalten keine Adressen, Kennungen oder
+                    Inhalte.
                 </li>
                 <li>
                     <strong>Im Browser</strong> merkt sich Secretli nur das gewählte Farbschema (Local Storage).

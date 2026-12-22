@@ -33,7 +33,7 @@ New releases roll out the same way: FluxCD watches GitHub Container Registry for
 - **SOPS over external secret stores:** secrets live in the same Git repo as everything else, encrypted with age keys. Simple, auditable, no extra infrastructure.
 - **DNS-01 over HTTP-01:** cert-manager provisions Let's Encrypt certificates via Cloudflare DNS-01 challenges, enabling wildcard certificates (`*.k.patrickscheid.de`) without exposing HTTP challenge endpoints.
 - **Date-based image tags:** images are tagged `YYYYMMDD-HHMMSS-<sha>` instead of `latest` or semver. Alphabetical ordering means FluxCD can auto-detect the newest image without complex version parsing.
-- **Metrics shipped out:** Grafana Alloy collects kubelet, cAdvisor, and pod metrics and ships them to Grafana Cloud, so the cluster doesn't run its own monitoring stack.
+- **Monitoring in the cluster:** vmagent scrapes every target into VictoriaMetrics, an OpenTelemetry Collector writes logs and traces to VictoriaLogs and VictoriaTraces, and vmalert reports problems to my phone through ntfy. Nothing about the apps or their visitors leaves the cluster for it.
 
 ## Tech Stack
 
@@ -41,5 +41,5 @@ New releases roll out the same way: FluxCD watches GitHub Container Registry for
 - **GitOps:** FluxCD
 - **Networking:** Envoy Gateway, cert-manager (Let's Encrypt + Cloudflare)
 - **Data:** CloudNativePG with Barman Cloud backups, Hetzner Object Storage
-- **Observability:** Grafana Alloy → Grafana Cloud
+- **Observability:** VictoriaMetrics, VictoriaLogs and VictoriaTraces, OpenTelemetry Collector, Grafana, vmalert → ntfy
 - **Secrets:** SOPS with age encryption

@@ -80,4 +80,4 @@ Secretli runs on my self-hosted [k3s cluster](/projects/k8s-cluster/) on Hetzner
 - **Backend:** Go, Echo, PostgreSQL (pgx), S3-compatible storage (Hetzner Object Storage), Prometheus metrics
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, served by nginx
 - **Command line:** Go, cobra
-- **Infrastructure:** k3s, FluxCD, CloudNativePG, Envoy Gateway, cert-manager, Grafana Alloy
+- **Infrastructure:** k3s, FluxCD, CloudNativePG, Envoy Gateway, cert-manager, VictoriaMetrics
