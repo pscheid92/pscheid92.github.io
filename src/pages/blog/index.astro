@@ -7,10 +7,10 @@ import {getVisiblePosts, readTime, toEntries} from '../../lib/writing';
 const entries = toEntries(await getVisiblePosts());
 ---
 
-<Layout title="Writing - Patrick Scheid" description="Articles by Patrick Scheid about cryptography, backend systems, AI, and management." pageClass="site page-blog">
+<Layout title="Writing - Patrick Scheid" description="Articles by Patrick Scheid about cryptography, Kubernetes, backend systems, AI, and management." pageClass="site page-blog">
     <header class="grid page-head">
         <h1>Writing</h1>
-        <p class="page-dek">Thoughts on cryptography, backend systems, AI, and management.</p>
+        <p class="page-dek">Thoughts on cryptography, Kubernetes, backend systems, AI, and management.</p>
     </header>
 
     <ul class="writing-list">
@@ -56,6 +56,7 @@ const entries = toEntries(await getVisiblePosts());
         font-size: 1.2rem;
         color: var(--color-text-muted);
         margin: 0;
+        text-wrap: balance;
     }
 
     .writing-list {

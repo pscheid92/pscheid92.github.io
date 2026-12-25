@@ -1,17 +1,16 @@
 ---
 title: 'How Kubernetes HPA Decides Your Replica Count'
 description: 'A deep dive into the four-stage pipeline the Horizontal Pod Autoscaler runs every 15 seconds: formula, stabilization, rate limiting, and clamping.'
-pubDate: 'Mar 04 2026'
-heroImage: '../../../../assets/2026/03/how-hpa-decides-replica-count-hero.jpg'
+pubDate: 'Dec 25 2026'
+heroImage: '../../../../assets/2026/12/how-hpa-decides-replica-count-hero.jpg'
 tags: ['Kubernetes', 'Infrastructure']
-draft: true
 ---
 
 Most people picture the Horizontal Pod Autoscaler (HPA) as one rule: if CPU goes above the target, add pods. That rule exists, but it is only the first of four stages. The other three are why the HPA can scale later, slower, or less than you expected.
 
 The HPA runs all four stages once per **sync period**, every 15 seconds by default. We'll call one such run a **tick**.
 
-![HPA 4-stage pipeline overview](../../../../assets/2026/03/hpa-pipeline-overview.svg)
+![HPA 4-stage pipeline overview](../../../../assets/2026/12/hpa-pipeline-overview.svg)
 
 The formula proposes a replica count, stabilization smooths it over time, rate limiting paces the change, and clamping keeps the result within bounds. We'll take them one at a time, and then see [how to tell](#finding-the-stage-in-your-cluster) which of them is holding your own pods back.
 
@@ -53,7 +52,7 @@ The scale-up limit is this strict only so that you can watch Stage 3 at work. Wi
 
 The YAML for exactly this setup is in [Configuring the Behavior API](#configuring-the-behavior-api), along with what changes [without a `behavior` block](#without-a-behavior-block).
 
-![Formula ratio and tolerance band diagram](../../../../assets/2026/03/hpa-formula-ratio.svg)
+![Formula ratio and tolerance band diagram](../../../../assets/2026/12/hpa-formula-ratio.svg)
 
 ### The ±10% Tolerance Band
 
@@ -144,7 +143,7 @@ periodStartReplicas = currentReplicas
 
 Our seven pods need a bit of history for this: they were six until one tick ago, when the HPA added the seventh. Assume it was ready at once and already carries its share of the load. Call the current tick 0s, so that step happened at −15s. Rewinding gives 7 current − 1 added + 0 removed = 6 at the start of the 60-second period. With +1 pod per 60 seconds, the most the HPA may run right now is 6 + 1 = 7. The budget is used up, so the 10 from Stage 2 is cut to 7.
 
-![Rate limiting staircase diagram](../../../../assets/2026/03/hpa-rate-limiting.svg)
+![Rate limiting staircase diagram](../../../../assets/2026/12/hpa-rate-limiting.svg)
 
 The staircase shows the next two minutes. Stage 1 asks for 10 pods (dashed line), but the replicas climb one step at a time: 7, 8, 9. The dots are ticks. Rate limiting has no timer of its own. At every tick it looks back over the policy's `periodSeconds`, and as long as a +1 lies inside those 60 seconds, the count doesn't move. The step from −15s drops out at 45s and frees the budget for one pod. That pod uses it up again until 105s.
 
@@ -168,7 +167,7 @@ actual = max(minReplicas, min(maxReplicas, rateLimitedValue))
 
 If the pipeline computed 14 pods but `maxReplicas` is 10, the result is 10. If it computed 0 but `minReplicas` is 1, the result is 1. Our 7 lies between the two bounds and passes through unchanged.
 
-![Clamping number line with min/max bounds](../../../../assets/2026/03/hpa-clamping.svg)
+![Clamping number line with min/max bounds](../../../../assets/2026/12/hpa-clamping.svg)
 
 ### Clamping Is Applied Last
 
@@ -184,7 +183,7 @@ One exception to the ordering: if the *current* replica count is already outside
 
 Every tick, the HPA runs all four stages in sequence. Three things carry over to the next tick: the final replica count (the new `currentReplicas`), the window of recommendations from Stage 2, and the scale events from Stage 3.
 
-![Full HPA pipeline with feedback loop](../../../../assets/2026/03/hpa-full-pipeline.svg)
+![Full HPA pipeline with feedback loop](../../../../assets/2026/12/hpa-full-pipeline.svg)
 
 ### Tracing a Single Tick
 
@@ -221,7 +220,7 @@ Real ticks are not this tidy: whether the +1 from −15s has left the 60-second 
 
 A minute after the trace ends, at 180s, the load drops. In the diagram, each dot is one tick's recommendation from Stage 1, and the shaded region is our 180-second scale-down window as it stands at 285s.
 
-![Stabilization window with data points](../../../../assets/2026/03/hpa-stabilization-window.svg)
+![Stabilization window with data points](../../../../assets/2026/12/hpa-stabilization-window.svg)
 
 The tens from the scale-up have left the window, but four nines are still inside. The solid line is the window's **maximum**, 9, so the HPA stays at 9 pods although the newest recommendations say 5 or 6. It won't come down until the nines have left the window, at 345s. Then it drops straight to 6, the highest recommendation that is left, because our example sets no rate limit for scaling down.
 
