@@ -2,10 +2,13 @@
 title: 'Using ngrok-go with gin-gonic'
 description: 'An article showing how to combine gin-gonic and ngrok-go to expose your local http server via ngrok to the public internet.'
 pubDate: 'May 20 2023'
+updatedDate: 'Dec 25 2026'
 tags: ['Go', 'Backend']
 ---
 
 In this brief tutorial, we're going to discuss how to utilize the newly released [ngrok-go](https://ngrok.com/blog-post/ngrok-go) library alongside `gin-gonic`. The `ngrok-go` library provides a way to expose local servers to the internet, which can be highly beneficial during development and testing phases. On the other hand, `gin-gonic` is a highly-regarded web framework for building APIs in Go, recognized for its minimalistic design and excellent performance. When combined, these tools can significantly enhance the efficiency of your web application development process.
+
+> **Update, December 2026:** ngrok now requires an account. Set `NGROK_AUTHTOKEN` to the token from your ngrok dashboard and call `ngrok.Listen(ctx, config.HTTPEndpoint(), ngrok.WithAuthtokenFromEnv())`. Version 2 of the library, `golang.ngrok.com/ngrok/v2`, reads that variable on its own, but has a different API.
 
 ```go
 // define an endpoint /now that returns the current time.

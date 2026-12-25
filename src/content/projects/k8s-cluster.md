@@ -1,6 +1,6 @@
 ---
 title: k8s Cluster
-description: "Production Kubernetes cluster on Hetzner running k3s, fully managed through GitOps with FluxCD. Hosts all my live projects with automatic TLS, database operators with point-in-time backups, and observability."
+description: "A three-node Kubernetes cluster on Hetzner that runs this site, Secretli, and my other live projects. Built on k3s and managed through Git with FluxCD."
 language: YAML
 kind: Infrastructure
 topics: [kubernetes, k3s, fluxcd, gitops, envoy-gateway, cert-manager, cloudnativepg, object-storage]
@@ -17,7 +17,7 @@ I've worked with Kubernetes at nearly every employer and wanted to understand it
 
 The cluster hosts my live projects on three Hetzner nodes. Everything in it is declared in a Git repository and reconciled by FluxCD.
 
-The repository follows a layered structure: controllers (operators and system components), configs (networking, TLS, gateway), monitoring, and apps. Flux ensures each layer is healthy before deploying the next: controllers before configs, configs before apps. Adding a new app is as simple as creating a directory with a Deployment, Service, and HTTPRoute, then pushing to `main`.
+Every component and every app has a Flux Kustomization of its own, which names what it depends on. Flux waits until those parts are healthy before it goes on: the gateway comes before an app's route, the database operator before an app's database. Adding an app takes a directory with a Deployment, Service, and HTTPRoute, a Kustomization that points to it, and a push to `main`.
 
 New releases roll out the same way: FluxCD watches GitHub Container Registry for new image tags, updates the manifests, and commits back to the repo.
 
@@ -29,9 +29,9 @@ New releases roll out the same way: FluxCD watches GitHub Container Registry for
 - **Operators over manual management:** CloudNativePG handles the lifecycle of PostgreSQL, including automated failover, so I don't manage stateful workloads by hand.
 - **Per-app databases:** each app gets its own PostgreSQL cluster with dedicated credentials and storage instead of sharing one database server.
 - **Managed object storage over self-hosted:** the cluster used to run SeaweedFS for S3. For one small bucket that meant ten pods to operate, and it kept each object on a single node. Hetzner Object Storage now holds the app files, outside the cluster.
-- **Point-in-time recovery for databases:** CloudNativePG's Barman Cloud plugin streams PostgreSQL's WAL to object storage in a second Hetzner location and takes a nightly base backup, so any moment of the last 30 days can be restored. Restores are drilled, not assumed.
+- **Point-in-time recovery for databases:** CloudNativePG's Barman Cloud plugin streams PostgreSQL's WAL to object storage in a second Hetzner location and takes a nightly base backup, so a database can go back to any moment its backups cover. Restores are drilled, not assumed.
 - **SOPS over external secret stores:** secrets live in the same Git repo as everything else, encrypted with age keys. Simple, auditable, no extra infrastructure.
-- **DNS-01 over HTTP-01:** cert-manager provisions Let's Encrypt certificates via Cloudflare DNS-01 challenges, enabling wildcard certificates (`*.k.patrickscheid.de`) without exposing HTTP challenge endpoints.
+- **DNS-01 for wildcard certificates:** Let's Encrypt doesn't issue wildcards (`*.k.patrickscheid.de`) over HTTP-01, so cert-manager answers DNS-01 challenges in Cloudflare's DNS.
 - **Date-based image tags:** images are tagged `YYYYMMDD-HHMMSS-<sha>` instead of `latest` or semver. Alphabetical ordering means FluxCD can auto-detect the newest image without complex version parsing.
 - **Monitoring in the cluster:** vmagent scrapes every target into VictoriaMetrics, an OpenTelemetry Collector writes logs and traces to VictoriaLogs and VictoriaTraces, and vmalert reports problems to my phone through ntfy. Nothing about the apps or their visitors leaves the cluster for it.
 
