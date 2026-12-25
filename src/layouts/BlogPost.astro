@@ -198,7 +198,8 @@ const next = seriesInfo?.parts.find((p) => p.part === (seriesPart ?? 0) + 1);
             margin-bottom: 0.75rem;
         }
 
-        .post-meta span + span::before {
+        /* Behind each item, so that a wrapped line never starts with the dot */
+        .post-meta span:not(:last-child)::after {
             content: "·";
             margin: 0 0.45em;
         }
