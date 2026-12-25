@@ -61,7 +61,7 @@ const atBoard = 'Patrick at a board full of notes, with his team at the table.';
         <div class="table" aria-hidden="true">
             <Leg class="drawing leg"/>
             <Leg class="drawing leg"/>
-            <Table class="drawing top"/>
+            <Table class="drawing top" preserveAspectRatio="xMidYMid slice"/>
         </div>
     </section>
 </Layout>
@@ -74,13 +74,16 @@ const atBoard = 'Patrick at a board full of notes, with his team at the table.';
     }
 
     .scene {
+        /* The window's height. Safari before 15.4 and Chrome before 108 don't know svh, so it is set below for the rest. */
+        --window: 100vh;
+
         /* One unit of the drawing that is shown; everything on the table scales with it. Here that is 390 by 262 units:
            as wide as the window, but on low windows it stays in view and on tall ones it leaves the text its 42 rem. */
         --unit: min(
             (100vw - 1.25rem) / 390,
             52rem / 390,
-            max(0.8px, (100svh - 7rem) / 262),
-            max(38rem / 390, (100svh - 42rem) / 262)
+            max(0.8px, (var(--window) - 7rem) / 262),
+            max(38rem / 390, (var(--window) - 42rem) / 262)
         );
         --table-unit: calc(var(--unit) * 0.77);
 
@@ -98,6 +101,12 @@ const atBoard = 'Patrick at a board full of notes, with his team at the table.';
         grid-template-areas: "both" "table" "intro";
         grid-template-rows: auto auto 1fr;
         justify-items: center;
+    }
+
+    @supports (height: 100svh) {
+        .scene {
+            --window: 100svh;
+        }
     }
 
     /* At night the lines turn light. Hair and jumpers don't: they would glare. */
@@ -255,13 +264,16 @@ const atBoard = 'Patrick at a board full of notes, with his team at the table.';
         height: calc(var(--table-unit) * 22);
     }
 
+    /* The picture is 3840 by 32 units, far wider than most windows. It is cropped inside its own box, not at the edge
+       of the page: Safari before 16 doesn't know overflow: clip, and its window would scroll sideways. */
     .top {
+        --top-unit: max(100vw / 3840, var(--table-unit));
         position: absolute;
-        left: 50%;
-        top: calc(var(--table-unit) * -2);
-        translate: -50%;
-        width: max(100vw, var(--table-unit) * 3840);
-        height: auto;
+        left: calc(50% - 50vw);
+        top: calc(var(--top-unit) * -6);
+        width: 100vw;
+        height: calc(var(--top-unit) * 32);
+        overflow: hidden;
     }
 
     /* ---- Room for both scenes beside the text ---- */
@@ -272,7 +284,7 @@ const atBoard = 'Patrick at a board full of notes, with his team at the table.';
                The scenes are 700 units high; header, table and footer take 13 rem of the window. */
             --margin: clamp(1rem, 2.6vw, 2.5rem);
             --text: clamp(24rem, 33vw, 42rem);
-            --unit: clamp(0.6px, min((100vw - 2 * var(--margin) - var(--text)) / 928, (100svh - 13rem) / 700), 1.6px);
+            --unit: clamp(0.6px, min((100vw - 2 * var(--margin) - var(--text)) / 928, (var(--window) - 13rem) / 700), 1.6px);
             --table-unit: var(--unit);
 
             padding-inline: var(--margin);

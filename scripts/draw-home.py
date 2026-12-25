@@ -477,12 +477,12 @@ def mug() -> str:
 
 
 def table() -> str:
-    """The table top, wide enough for any screen."""
+    """The table top, wide enough for any screen. The page crops it, so the lines need some air above and below."""
     pen, width = Pen(23, 3), 3840
-    pen.area([(0, 2), (width, 2), (width, 22), (0, 22)], 'paper')
-    for y in (2, 22):
+    pen.area([(0, 6), (width, 6), (width, 26), (0, 26)], 'paper')
+    for y in (6, 26):
         pen.line([(0, y), (width, y)], amount=1.1)
-    return pen.svg(width, 24)
+    return pen.svg(width, 32)
 
 
 def leg() -> str:
