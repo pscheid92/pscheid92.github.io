@@ -5,7 +5,7 @@
 <polygon points="76,67 80,75 84,67" fill="#857e72"/>
 <text x="80" y="190" text-anchor="middle" fill="#5c574e" font-size="9" font-family="monospace">currentReplicas</text>
 <text x="80" y="204" text-anchor="middle" fill="#161512" font-size="11" font-weight="600" font-family="monospace">7</text>
-<line x1="80" y1="208" x2="80" y2="126" stroke="#857e72" stroke-width="1" stroke-dasharray="3 2"/>
+<line x1="80" y1="177" x2="80" y2="129" stroke="#857e72" stroke-width="1" stroke-dasharray="3 2"/>
 <polygon points="76,130 80,123 84,130" fill="#857e72"/>
 <rect x="30" y="80" width="100" height="42" rx="8" fill="#b45309" fill-opacity="0.1" stroke="#b45309" stroke-width="1.5"/>
 <text x="80" y="98" text-anchor="middle" fill="#b45309" font-size="10" font-weight="600" font-family="monospace">Formula</text>
@@ -35,9 +35,13 @@
 <text x="786" y="106" text-anchor="middle" fill="#161512" font-size="14" font-weight="700" font-family="monospace">7</text>
 <path d="M 786 120 L 786 230 Q 786 250 766 250 L 100 250 Q 80 250 80 230 L 80 212" fill="none" stroke="#857e72" stroke-width="1.5" stroke-dasharray="5 3"/>
 <polygon points="76,215 80,208 84,215" fill="#857e72"/>
-<text x="430" y="262" text-anchor="middle" fill="#5c574e" font-size="10" font-family="monospace">becomes currentReplicas for next sync period</text>
-<path d="M 130 101 Q 145 60 170 55 L 218 55" fill="none" stroke="#7e22ce" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
-<text x="200" y="48" text-anchor="middle" fill="#7e22ce" font-size="8" opacity="0.6" font-family="monospace">stored in window</text>
+<text x="430" y="262" text-anchor="middle" fill="#5c574e" font-size="10" font-family="monospace">becomes currentReplicas for the next tick</text>
+<path d="M 170 80 L 170 68 Q 170 54 184 54 L 261 54 Q 275 54 275 68 L 275 72" fill="none" stroke="#7e22ce" stroke-width="1" stroke-dasharray="3 2"/>
+<polygon points="271,71 275,78 279,71" fill="#7e22ce"/>
+<text x="222" y="46" text-anchor="middle" fill="#7e22ce" font-size="9" font-family="monospace">stored in the window</text>
+<path d="M 786 82 L 786 68 Q 786 54 772 54 L 489 54 Q 475 54 475 68 L 475 72" fill="none" stroke="#be123c" stroke-width="1" stroke-dasharray="3 2"/>
+<polygon points="471,71 475,78 479,71" fill="#be123c"/>
+<text x="630" y="46" text-anchor="middle" fill="#be123c" font-size="9" font-family="monospace">a change is stored as a scale event</text>
 <rect x="40" y="280" width="720" height="48" rx="8" fill="#efebe1" stroke="#ddd6c8" stroke-width="1"/>
 <text x="55" y="298" fill="#5c574e" font-size="10" font-weight="500" font-family="monospace">Traced example:</text>
 <text x="55" y="316" fill="#24221e" font-size="10" font-family="monospace">7 pods, CPU=70 (target 50) → ceil(7×1.4)=10 → window bounds → 10 → budget used, stay at 7 → 7 ∈ [1,10] → 7</text>
