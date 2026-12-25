@@ -45,8 +45,19 @@
         document.querySelector('.theme-toggle')?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     }
 
-    const stored = localStorage.getItem('theme');
-    applyTheme(stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    function applyWantedTheme() {
+        const stored = localStorage.getItem('theme');
+        applyTheme(stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    }
+
+    applyWantedTheme();
+
+    // The back button can bring up a page from the browser's memory, as it looked before the last switch
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            applyWantedTheme();
+        }
+    });
 
     document.querySelector('.theme-toggle')?.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

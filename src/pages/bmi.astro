@@ -289,41 +289,41 @@ import Layout from '../layouts/Layout.astro';
 
     .result-card[data-category="underweight"] .category-badge {
         background: color-mix(in srgb, #2f80ed 16%, var(--color-bg));
-        color: #1c5fc0;
+        color: #1a57b0;
         border-color: color-mix(in srgb, #2f80ed 35%, transparent);
     }
 
     .result-card[data-category="normal"] .category-badge {
         background: color-mix(in srgb, #27ae60 16%, var(--color-bg));
-        color: #1c8049;
+        color: #176b3c;
         border-color: color-mix(in srgb, #27ae60 35%, transparent);
     }
 
     .result-card[data-category="overweight"] .category-badge {
         background: color-mix(in srgb, #e2a400 18%, var(--color-bg));
-        color: #9a6f00;
+        color: #7d5a00;
         border-color: color-mix(in srgb, #e2a400 38%, transparent);
     }
 
     .result-card[data-category="obese"] .category-badge {
         background: color-mix(in srgb, #eb5757 16%, var(--color-bg));
-        color: #c0392b;
+        color: #a93226;
         border-color: color-mix(in srgb, #eb5757 35%, transparent);
     }
 
-    [data-theme="dark"] .result-card[data-category="underweight"] .category-badge {
+    :global([data-theme="dark"]) .result-card[data-category="underweight"] .category-badge {
         color: #8ab6ff;
     }
 
-    [data-theme="dark"] .result-card[data-category="normal"] .category-badge {
+    :global([data-theme="dark"]) .result-card[data-category="normal"] .category-badge {
         color: #7fe0a5;
     }
 
-    [data-theme="dark"] .result-card[data-category="overweight"] .category-badge {
+    :global([data-theme="dark"]) .result-card[data-category="overweight"] .category-badge {
         color: #f3cd6b;
     }
 
-    [data-theme="dark"] .result-card[data-category="obese"] .category-badge {
+    :global([data-theme="dark"]) .result-card[data-category="obese"] .category-badge {
         color: #ff9b8f;
     }
 
@@ -340,7 +340,7 @@ import Layout from '../layouts/Layout.astro';
         font-weight: 600;
     }
 
-    [data-theme="dark"] .error-message {
+    :global([data-theme="dark"]) .error-message {
         color: #ff9b8f;
     }
 

@@ -1,11 +1,21 @@
 ---
 import {Image} from 'astro:assets';
 import Avatar from '../assets/avatar.webp';
+import Both from '../assets/home/both.svg';
+import Leg from '../assets/home/leg.svg';
+import Mug from '../assets/home/mug.svg';
+import System from '../assets/home/system.svg';
+import Table from '../assets/home/table.svg';
+import Team from '../assets/home/team.svg';
 import Layout from '../layouts/Layout.astro';
 import {getPublishedPosts, toEntries} from '../lib/writing';
 
 // One pointer to the newest writing keeps the page current without turning it into an index
 const [latest] = toEntries(await getPublishedPosts());
+
+// The drawings come from scripts/draw-home.py. They carry no colours; the styles below give them theirs.
+const atLaptop = 'Patrick at his laptop. His commits run into a diagram of his cluster, which serves this page.';
+const atBoard = 'Patrick at a board full of notes, with his team at the table.';
 ---
 
 <Layout
@@ -13,105 +23,358 @@ const [latest] = toEntries(await getPublishedPosts());
     description="Engineering Manager at STACKIT, leading the Identity and Access Management team. Writing about cryptography, Kubernetes, and engineering leadership."
     pageClass="site page-home"
 >
-    <section class="intro">
-        <Image src={Avatar} alt="Portrait of Patrick Scheid" class="avatar" width={224} height={224} loading="eager" fetchpriority="high"/>
-        <h1>Hi, I'm Patrick.</h1>
-        <p class="lede">
-            Engineering manager at STACKIT in Bad Friedrichshall, leading the Identity and Access Management team,
-            with 10+ years of building and scaling backend systems.
-        </p>
-        {latest && (
-            <p class="latest">
-                <span class="label">Latest writing</span>
-                {latest.kind === 'series' ? (
-                    <a href={`/blog/#series-${latest.id}`}>{latest.title}, a {latest.parts.length}-part series&nbsp;&rarr;</a>
-                ) : (
-                    <a href={`/blog/${latest.post.id}/`}>{latest.post.data.title}&nbsp;&rarr;</a>
-                )}
+    <section class="scene">
+        <div class="intro">
+            <Image
+                src={Avatar}
+                alt="Portrait of Patrick Scheid"
+                class="avatar"
+                width={352}
+                height={352}
+                widths={[192, 352, 564]}
+                sizes="(min-width: 64rem) and (min-aspect-ratio: 11/10) min(12vw, 282px), (min-width: 30rem) 96px, 64px"
+                loading="eager"
+                fetchpriority="high"
+            />
+            <h1>Hi, I’m Patrick.</h1>
+            <p class="lede">
+                Engineering manager at STACKIT in Bad Friedrichshall, leading the Identity and Access Management team,
+                with 10+ years of building and scaling backend systems.
             </p>
-        )}
-        <p class="more"><a href="/about/">More about me&nbsp;&rarr;</a></p>
+            {latest && (
+                <p class="latest">
+                    <span class="latest-label">Latest writing</span>
+                    {latest.kind === 'series' ? (
+                        <a href={`/blog/#series-${latest.id}`}>{latest.title}, a {latest.parts.length}-part series</a>
+                    ) : (
+                        <a href={`/blog/${latest.post.id}/`}>{latest.post.data.title}</a>
+                    )}
+                </p>
+            )}
+            <p class="more"><a href="/about/">More about me</a></p>
+        </div>
+
+        <System class="drawing system" role="img" aria-label={atLaptop}/>
+        <Team class="drawing team" role="img" aria-label={atBoard}/>
+        <Both class="drawing both" role="img" aria-label={`Left: ${atLaptop} Right: ${atBoard}`}/>
+        <Mug class="drawing mug" aria-hidden="true"/>
+        <div class="table" aria-hidden="true">
+            <Leg class="drawing leg"/>
+            <Leg class="drawing leg"/>
+            <Table class="drawing top"/>
+        </div>
     </section>
 </Layout>
 
 <style>
-    /* The landing page is a single centred block; there is too little on it for the page grid to read as intended */
+    /* The scene needs the whole window */
     :global(body.page-home main) {
-        display: grid;
-        align-content: center;
-        /* Sit a little above the middle: dead centre reads as low on a tall screen */
-        padding-bottom: max(4rem, 12vh);
+        display: flex;
+        padding: 1.25rem 0 0;
     }
+
+    .scene {
+        /* One unit of the drawing that is shown; everything on the table scales with it. Here that is 390 by 262 units:
+           as wide as the window, but on low windows it stays in view and on tall ones it leaves the text its 42 rem. */
+        --unit: min(
+            (100vw - 1.25rem) / 390,
+            52rem / 390,
+            max(0.8px, (100svh - 7rem) / 262),
+            max(38rem / 390, (100svh - 42rem) / 262)
+        );
+        --table-unit: calc(var(--unit) * 0.77);
+
+        --paper: var(--color-bg);
+        --line: var(--color-text);
+        --solid: var(--color-text);
+        --on-solid: var(--color-bg);
+        --blue: #cfdaf7;
+        --sand: #f6e2b3;
+        --dot: var(--color-accent);
+
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "both" "table" "intro";
+        grid-template-rows: auto auto 1fr;
+        justify-items: center;
+    }
+
+    /* At night the lines turn light. Hair and jumpers don't: they would glare. */
+    :global([data-theme="dark"]) .scene {
+        --solid: #5b5345;
+        --on-solid: var(--color-text);
+        --blue: #2c3a69;
+        --sand: #7f6833;
+    }
+
+    /* In a high-contrast mode the system picks the colours */
+    @media (forced-colors: active) {
+        .scene,
+        :global([data-theme="dark"]) .scene {
+            --paper: Canvas;
+            --line: CanvasText;
+            --solid: CanvasText;
+            --on-solid: Canvas;
+            --blue: Canvas;
+            --sand: Canvas;
+            --dot: LinkText;
+        }
+    }
+
+    /* Printers leave out the page's background */
+    @media print {
+        .scene {
+            --paper: #fff;
+        }
+    }
+
+    /* ---- The text, below the drawing ---- */
 
     .intro {
-        display: flex;
-        flex-direction: column;
+        grid-area: intro;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
         align-items: center;
-        max-width: 36rem;
-        margin-inline: auto;
-        text-align: center;
+        align-content: start;
+        column-gap: 1rem;
+        width: min(100%, var(--measure) + 2 * var(--page-pad));
+        padding: 1.5rem var(--page-pad) 3rem;
     }
 
-    .avatar {
-        width: 128px;
-        height: 128px;
+    /* From here on the page grid has an index column; the text keeps to the text column beside it */
+    @media (min-width: 64rem) {
+        .intro {
+            margin-left: calc(var(--index) + var(--gutter) - var(--bleed));
+        }
+    }
+
+    .intro > * {
+        grid-column: 1 / -1;
+    }
+
+    .intro .avatar {
+        grid-column: 1;
+        width: clamp(3.5rem, 16.5vw, 6rem);
+        height: auto;
+        aspect-ratio: 1;
         border-radius: 50%;
-        margin-bottom: 2rem;
     }
 
-    h1 {
-        font-size: 4rem;
+    .intro h1 {
+        grid-column: 2;
+        margin: 0;
+        font-size: clamp(1.8rem, 10vw, 3.75rem);
         line-height: 1.05;
-        margin: 0 0 1.25rem;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.035em;
     }
 
     .lede {
         font-family: var(--font-text);
-        font-size: 1.35rem;
+        font-size: 1.2rem;
         line-height: 1.5;
-        margin: 0;
-        text-wrap: balance;
+        max-width: 34rem;
+        margin: 1.1rem 0 0;
     }
 
     .latest {
-        margin: 2.5rem 0 0;
+        margin: 1.4rem 0 0;
     }
 
-    .latest .label {
+    .latest-label {
         display: block;
-        margin-bottom: 0.15rem;
-    }
-
-    .latest a {
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: var(--color-text-heading);
-    }
-
-    .latest a:hover {
-        color: var(--color-accent);
+        font-size: 0.95rem;
+        color: var(--color-text-muted);
     }
 
     .more {
-        margin: 1.5rem 0 0;
-        font-weight: 700;
-        font-size: 0.95rem;
+        margin: 0.5rem 0 0;
     }
 
-    @media (max-width: 63.99rem) {
-        .avatar {
-            width: 88px;
-            height: 88px;
-            margin-bottom: 1.25rem;
+    .latest a,
+    .more a {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--color-text-heading);
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 0.22em;
+    }
+
+    .latest a:hover,
+    .more a:hover {
+        color: var(--color-accent);
+    }
+
+    /* ---- The drawings ---- */
+
+    .drawing {
+        display: block;
+        overflow: visible;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        font-family: var(--font-ui);
+        font-weight: 600;
+        text-anchor: middle;
+    }
+
+    .drawing :global(path:not([class])) { stroke: var(--line); }
+    .drawing :global(:is(text, .mark)) { fill: var(--line); }
+    .drawing :global(.paper) { fill: var(--paper); }
+    .drawing :global(.solid) { fill: var(--solid); }
+    .drawing :global(.on) { stroke: var(--on-solid); }
+    .drawing :global(.blue) { fill: var(--blue); }
+    .drawing :global(.sand) { fill: var(--sand); }
+    .drawing :global(.dot) { fill: var(--dot); }
+    .drawing :global(.shade) { fill: color-mix(in srgb, var(--line) 18%, transparent); }
+
+    /* Arms are thick lines, not areas */
+    .drawing :global(.limb) { fill: none; }
+    .drawing :global(.limb.paper) { stroke: var(--paper); }
+    .drawing :global(.limb.solid) { stroke: var(--solid); }
+
+    .both {
+        grid-area: both;
+        width: calc(var(--unit) * 390);
+        height: auto;
+    }
+
+    .system,
+    .team,
+    .mug,
+    .leg {
+        display: none;
+    }
+
+    .table {
+        grid-area: table;
+        position: relative;
+        width: 100%;
+        height: calc(var(--table-unit) * 22);
+    }
+
+    .top {
+        position: absolute;
+        left: 50%;
+        top: calc(var(--table-unit) * -2);
+        translate: -50%;
+        width: max(100vw, var(--table-unit) * 3840);
+        height: auto;
+    }
+
+    /* ---- Room for both scenes beside the text ---- */
+
+    @media (min-width: 64rem) and (min-aspect-ratio: 11/10) {
+        .scene {
+            /* Both sides are as wide as the wider scene, 464 units, so that the text stands in the middle of the page.
+               The scenes are 700 units high; header, table and footer take 13 rem of the window. */
+            --margin: clamp(1rem, 2.6vw, 2.5rem);
+            --text: clamp(24rem, 33vw, 42rem);
+            --unit: clamp(0.6px, min((100vw - 2 * var(--margin) - var(--text)) / 928, (100svh - 13rem) / 700), 1.6px);
+            --table-unit: var(--unit);
+
+            padding-inline: var(--margin);
+            grid-template-columns: calc(var(--unit) * 464) minmax(var(--text), max(34rem, var(--unit) * 620)) calc(var(--unit) * 464);
+            grid-template-areas: "system intro team" "system mug team" "table table table";
+            grid-template-rows: 1fr auto auto;
+            justify-content: center;
         }
 
-        h1 {
-            font-size: 2.6rem;
+        .both {
+            display: none;
+        }
+
+        .system,
+        .team {
+            display: block;
+            align-self: end;
+            width: auto;
+            height: calc(var(--unit) * 700);
+        }
+
+        .system {
+            grid-area: system;
+            justify-self: start;
+        }
+
+        .team {
+            grid-area: team;
+        }
+
+        .intro {
+            display: block;
+            align-self: center;
+            width: auto;
+            max-width: max(31rem, var(--unit) * 500);
+            margin-left: 0;
+            padding: 0 1.25rem;
+            text-align: center;
+        }
+
+        .intro .avatar {
+            width: max(6rem, var(--unit) * 176);
+            margin-bottom: calc(var(--unit) * 26);
+        }
+
+        .intro h1 {
+            font-size: clamp(2.75rem, var(--unit) * 63, 5.5rem);
         }
 
         .lede {
-            font-size: 1.2rem;
+            font-size: clamp(1.1rem, var(--unit) * 22, 1.75rem);
+            max-width: none;
+            margin-top: calc(var(--unit) * 18);
+            text-wrap: balance;
+        }
+
+        .latest {
+            margin-top: calc(var(--unit) * 28);
+        }
+
+        .latest a,
+        .more a {
+            font-size: clamp(1.1rem, var(--unit) * 18, 1.5rem);
+        }
+
+        .mug {
+            grid-area: mug;
+            display: block;
+            width: calc(var(--unit) * 64);
+            height: auto;
+            margin-top: calc(var(--unit) * 14);
+        }
+
+        /* The table is the footer's rule. Naming both classes of the body outweighs the footer's own styles. */
+        :global(body.site.page-home .site-footer) {
+            padding-top: 0;
+        }
+
+        :global(body.site.page-home .site-footer .grid) {
+            border-top: 0;
+        }
+    }
+
+    /* The table's legs need free margins beside the footer's text */
+    @media (min-width: 78rem) and (min-aspect-ratio: 11/10) {
+        /* They end with the page. The window still scrolls, because html has an overflow of its own in global.css. */
+        :global(body.page-home) {
+            overflow-y: clip;
+        }
+
+        .leg {
+            display: block;
+            position: absolute;
+            top: calc(var(--unit) * 20);
+            left: calc(50% - 42.5vw);
+            width: calc(var(--unit) * 28);
+            height: auto;
+        }
+
+        .leg + .leg {
+            left: calc(50% + 42.5vw);
+            scale: -1 1;
         }
     }
 </style>
