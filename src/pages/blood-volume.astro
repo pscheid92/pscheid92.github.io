@@ -714,11 +714,11 @@ import Layout from '../layouts/Layout.astro';
 
     .validity-badge.warn {
         background: color-mix(in srgb, #e2a400 18%, var(--color-bg));
-        color: #9a6f00;
+        color: #7d5a00;
         border: 1px solid color-mix(in srgb, #e2a400 38%, transparent);
     }
 
-    [data-theme="dark"] .validity-badge.warn {
+    :global([data-theme="dark"]) .validity-badge.warn {
         color: #f3cd6b;
     }
 
@@ -731,13 +731,13 @@ import Layout from '../layouts/Layout.astro';
     .build-hint {
         border-left: 2px solid color-mix(in srgb, #e2a400 60%, transparent);
         padding-left: 0.55rem;
-        color: #9a6f00;
+        color: #7d5a00;
         font-size: 0.83rem;
         font-weight: 600;
         line-height: 1.4;
     }
 
-    [data-theme="dark"] .build-hint {
+    :global([data-theme="dark"]) .build-hint {
         color: #f3cd6b;
     }
 
@@ -756,7 +756,7 @@ import Layout from '../layouts/Layout.astro';
         font-weight: 600;
     }
 
-    [data-theme="dark"] .error-message {
+    :global([data-theme="dark"]) .error-message {
         color: #ff9b8f;
     }
 
