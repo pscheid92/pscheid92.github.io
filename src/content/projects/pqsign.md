@@ -1,6 +1,6 @@
 ---
 title: pqsign
-description: "Hybrid post-quantum file signing tool. Combines Ed25519 and ML-DSA-65 in a nested signature scheme. Both must verify, so a break in either algorithm alone doesn't compromise authenticity."
+description: "Signs files with Ed25519 and the post-quantum ML-DSA-65 together. Both must verify, so breaking one of the two isn't enough to forge a signature."
 language: Rust
 github: https://github.com/pscheid92/pqsign
 kind: CLI
@@ -15,23 +15,32 @@ The result is a hybrid scheme where Ed25519 and ML-DSA-65 both have to verify. I
 
 ## How It Works
 
-**Signing** hashes the file with BLAKE2b-512 (streaming, so it never loads the full file into memory), then produces two interdependent signatures:
+**Signing** hashes the file with BLAKE2b-512 (streaming, so it never loads the full file into memory). The hash goes into a record with everything the signature asserts, and both algorithms sign that record:
 
 ```text
 file_hash   = BLAKE2b-512(file)
-ed25519_sig = Ed25519.Sign(sk, "pqsign-ed25519" || file_hash || trusted_comment)
-mldsa65_sig = ML-DSA-65.Sign(sk, file_hash || ed25519_sig, ctx="pqsign-mldsa65")
+record      = version || suite || key_id || signer_fingerprint
+              || file_hash || len(comment) || comment
+ed25519_sig = Ed25519.Sign(sk, "pqsign-v2-ed25519" || record)
+mldsa65_sig = ML-DSA-65.Sign(sk, record || ed25519_sig,
+                             ctx = "pqsign-v2-mldsa65")
 ```
 
-The signatures are nested, not independent: ML-DSA-65 signs over the Ed25519 signature bytes. This means an attacker who breaks one algorithm can't just replace that component; modifying either signature invalidates the other. Domain separation tags (`"pqsign-ed25519"`, `"pqsign-mldsa65"`) prevent cross-protocol attacks.
+Each algorithm covers the whole record, so the file, the comment, and the signer's fingerprint stay protected even if the other algorithm breaks. ML-DSA-65 also signs the Ed25519 signature itself, so that one can't be swapped for another, not even for a valid one. The labels (`"pqsign-v2-ed25519"`, `"pqsign-v2-mldsa65"`) keep a signature from being reused in another protocol.
 
-**Trusted comments** (timestamp, filename, custom text) are bound into the Ed25519 message and transitively covered by ML-DSA-65. Tampering with the comment invalidates both signatures.
+This is signature format v2, which pqsign has written since version 0.2. Signatures from 0.1 still verify.
 
-**Key protection** uses Argon2id (256 MiB, 3 iterations) to derive a key from the user's password, then encrypts the secret key with XChaCha20-Poly1305. At ~2.6 attempts per second per core, offline brute-force becomes slow and expensive. That buys time, but it doesn't fix a weak password. All secret material is zeroized on drop.
+**Trusted comments** (timestamp, file name, custom text) are part of the record, so tampering with the comment invalidates both signatures.
+
+**Key protection** uses Argon2id (256 MiB, 3 iterations) to derive a key from the user's password, then encrypts the secret key with XChaCha20-Poly1305. At ~2.6 attempts per second per core, offline brute-force becomes slow and expensive. That buys time, but it doesn't fix a weak password. Secret material is wiped from memory after use, as far as Rust and the libraries allow.
 
 ## Quick Start
 
 ```bash
+# Install, with Homebrew or Cargo
+brew install pscheid92/tap/pqsign
+cargo install --locked pqsign
+
 # Generate a key pair (prompts for password)
 pqsign generate
 
@@ -41,7 +50,7 @@ pqsign sign document.pdf -t "release v1.0"
 
 # Verify
 pqsign verify document.pdf
-pqsign verify document.pdf -p mykey.pub
+pqsign verify document.pdf -p mykey.key.pub
 
 # Inspect metadata
 pqsign inspect document.pdf.pqsig
@@ -49,30 +58,25 @@ pqsign inspect document.pdf.pqsig
 
 Keys default to `~/.pqsign/default.key` and `~/.pqsign/default.key.pub`. Public keys are base64-encoded text (`pqsign:v1:<base64>`), so they're easy to paste into READMEs or config files.
 
-## Benchmarks
+## Performance
 
-End-to-end CLI timings on Apple M-series (key I/O, Argon2id, hashing, signing/verification):
+On an Apple M2, signing takes about 0.4 seconds, and nearly all of that is Argon2id unlocking the secret key. The two signatures add about half a millisecond. Hashing only becomes noticeable for large files, with about 0.1 seconds for 100 MiB.
 
-| Operation | 0 B | 1 KiB | 1 MiB | 10 MiB | 100 MiB |
-|-----------|-----|-------|-------|--------|---------|
-| Sign | 380 ms | 400 ms | 389 ms | 398 ms | 486 ms |
-| Verify | 178 µs | 181 µs | 1.19 ms | 10.8 ms | 106 ms |
-
-Signing has a ~380 ms floor regardless of file size. That's Argon2id decrypting the secret key (256 MiB memory, 3 iterations). The actual cryptographic signing adds under 1 ms. BLAKE2b-512 hashing only becomes visible at 100 MiB, where it adds ~106 ms at roughly 1 GiB/s throughput.
-
-Verification is the interesting side: no password, no Argon2id, so it's **2000x faster** for small files. Sub-millisecond up to 1 KiB, and even a 100 MiB file verifies in ~100 ms. This is what matters in practice: signing happens once, verification happens many times.
+Verification is the interesting side: no password, no Argon2id, so a small file takes about 0.2 ms and even 100 MiB only about 0.12 seconds. This is what matters in practice: signing happens once, verification happens many times. The repository has [all benchmarks](https://github.com/pscheid92/pqsign/blob/main/docs/benchmarks.md).
 
 ## What Makes It Different
 
-- **Nested hybrid scheme:** not just two independent signatures stapled together; breaking one algorithm doesn't help an attacker
+- **Nested hybrid scheme:** not just two independent signatures stapled together
 - **NIST-standardized post-quantum:** ML-DSA-65 (FIPS 204, security level 3), not an experimental or pre-standardization algorithm
-- **Password-protected keys:** Argon2id + XChaCha20-Poly1305, same defense-in-depth as modern password managers
+- **Password-protected keys:** secret keys are always encrypted on disk, with Argon2id and XChaCha20-Poly1305
 - **Streaming file hashing:** sign multi-gigabyte files without loading them into memory
 - **Self-signed releases:** all release binaries are signed with pqsign itself, with the public key in the repo
+
+pqsign hasn't been independently audited, and neither has the ML-DSA-65 library it builds on. Since both signatures must verify, a flaw in one implementation alone doesn't let anyone forge a signature. The [cryptography documentation](https://github.com/pscheid92/pqsign/blob/main/docs/cryptography.md#implementation-status) lists the review history of every library.
 
 ## Tech Stack
 
 - **Language:** Rust (edition 2024)
 - **Cryptography:** ed25519-dalek, fips204 (ML-DSA-65), blake2, argon2, chacha20poly1305
 - **CLI:** clap (derive)
-- **Distribution:** GitHub Releases for Linux (x86_64, ARM64), macOS (x86_64, ARM64), and Windows
+- **Distribution:** Homebrew, crates.io, and GitHub Releases for Linux (x86_64, ARM64), macOS (x86_64, ARM64), and Windows

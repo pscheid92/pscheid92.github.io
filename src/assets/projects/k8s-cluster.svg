@@ -38,7 +38,7 @@
 
     <text x="266" y="46" font-size="13">k3s on three Hetzner nodes · control plane and etcd on each</text>
     <text x="296" y="90" font-weight="600">Envoy Gateway</text>
-    <text x="296" y="110" font-size="13">TLS from cert-manager (Let's Encrypt, DNS-01)</text>
+    <text x="296" y="110" font-size="13">TLS from cert-manager (Let's Encrypt)</text>
     <text x="296" y="176" font-weight="600">FluxCD</text>
     <text x="296" y="196" font-size="13">reconciles the repo</text>
     <text x="506" y="176" font-weight="600">Image automation</text>

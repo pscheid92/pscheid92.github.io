@@ -2,6 +2,7 @@
 title: 'Signing Files for a Post-Quantum World'
 description: 'A look at the cryptographic design behind pqsign, a hybrid signature tool that pairs Ed25519 with ML-DSA-65 so your signatures survive both classical and quantum attackers.'
 pubDate: 'Apr 03 2026'
+updatedDate: 'Dec 25 2026'
 tags: ['Cryptography', 'Rust', 'Security']
 series: 'inside-pqsign'
 seriesPart: 1
@@ -92,6 +93,8 @@ What happens if one of the algorithms breaks?
 **If ML-DSA-65 breaks,** an attacker can forge a new mldsa65_sig. But the Ed25519 signature still binds the file hash and trusted comment to the Ed25519 key. The forged outer signature doesn’t help. It can’t change what the inner signature committed to.
 
 Both layers have to fall for a forgery to succeed.
+
+> **Update, December 2026:** This is the signature format of pqsign 0.1. Since version 0.2, both algorithms sign one record that holds the file hash, the key ID, the signer's fingerprint, and the comment. ML-DSA-65 still covers the Ed25519 signature as well, and signatures from 0.1 still verify. Since version 0.4, the key file in the next section stores only the two 32-byte seeds the keys are generated from. I also corrected two key sizes in the drawing there. The [documentation](https://github.com/pscheid92/pqsign/blob/main/docs/cryptography.md) describes the current formats.
 
 ## Secret Key Protection at Rest
 
