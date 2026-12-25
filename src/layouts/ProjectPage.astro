@@ -126,7 +126,8 @@ const external = (url: string) => !url.startsWith('/');
             margin-bottom: 0.75rem;
         }
 
-        .project-meta span + span::before {
+        /* Behind each item, so that a wrapped line never starts with the dot */
+        .project-meta span:not(:last-child)::after {
             content: "·";
             margin: 0 0.45em;
         }
